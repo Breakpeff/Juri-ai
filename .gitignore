@@ -1,0 +1,24 @@
+# Ambiente Virtual
+venv/
+.env
+
+# Banco de Dados e Cache
+db.sqlite3
+__pycache__/
+*.pyc
+
+# Arquivos do LanceDB e Documentos indexados
+lancedb/
+media/
+static/
+
+# Modelos de IA baixados (eles são baixados automaticamente no servidor)
+*.pth
+*.bin
+*.onnx
+# Credenciais do Google
+*.json
+ia/client_secret_*.json
+
+# Outros arquivos sensíveis
+.env

@@ -1,0 +1,72 @@
+version: '3.8'
+
+services:
+  evolution-api:
+    image: atendai/evolution-api:latest
+    container_name: evolution_api
+    restart: always
+    ports:
+      - "8080:8080"
+    environment:
+      # --- Configurações Gerais ---
+      - SERVER_TYPE=http
+      - SERVER_PORT=8080
+      - SERVER_URL=http://172.22.196.181:8080
+      
+      # --- Autenticação (Chave Global) ---
+      - AUTHENTICATION_TYPE=apikey
+      - AUTHENTICATION_API_KEY=habbo2602
+      - AUTH_KEY=habbo2602
+      
+      # --- Integração com Banco de Dados (Postgres) ---
+      - DATABASE_ENABLED=true
+      - DATABASE_PROVIDER=postgresql
+      - DATABASE_CONNECTION_URI=postgresql://evolution:password@postgres_evolution:5432/evolution_db?sslmode=disable
+      
+      # --- Cache com Redis ---
+      - CACHE_REDIS_ENABLED=true
+      - CACHE_REDIS_URI=redis://redis_evolution:6379/0
+      - CACHE_REDIS_PREFIX_KEY=evolution
+      
+      # --- Webhook Configurado para o seu IP do WSL ---
+      - WEBHOOK_GLOBAL_ENABLED=true
+      # --- Webhook com a Nova Porta ---
+      - WEBHOOK_GLOBAL_URL=http://172.22.196.181:8001/ia/webhook/evolution/
+      - WEBHOOK_GLOBAL_WEBHOOK_BY_EVENTS=true
+      - WEBHOOK_EVENTS_MESSAGES_UPSERT=true
+      - WEBHOOK_EVENTS_MESSAGES_UPDATE=true
+      - WEBHOOK_EVENTS_MESSAGES_DELETE=true
+      - WEBHOOK_EVENTS_ERRORS=true
+      
+    networks:
+      - evolution_network
+    depends_on:
+      - postgres_evolution
+      - redis_evolution
+
+  postgres_evolution:
+    image: postgres:15
+    container_name: postgres_evolution
+    restart: always
+    environment:
+      - POSTGRES_USER=evolution
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=evolution_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - evolution_network
+
+  redis_evolution:
+    image: redis:alpine
+    container_name: redis_evolution
+    restart: always
+    networks:
+      - evolution_network
+
+networks:
+  evolution_network:
+    driver: bridge
+
+volumes:
+  postgres_data:
